@@ -9,3 +9,5 @@ data/processed/text_only_control/*
 checkpoints/
 *.pt
 *.pth
+
+!.gitkeep
