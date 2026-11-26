@@ -1,0 +1,11 @@
+﻿.venv/
+__pycache__/
+*.pyc
+data/raw/*
+data/processed/masked_black/*
+data/processed/inpainted_telea/*
+data/processed/text_only_control/*
+!data/processed/metadata_master.csv
+checkpoints/
+*.pt
+*.pth
