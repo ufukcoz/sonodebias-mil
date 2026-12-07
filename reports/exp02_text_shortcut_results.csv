@@ -1,0 +1,3 @@
+experiment,protocol,accuracy_pct,macro_f1_pct,majority_baseline_pct,random_chance_pct
+EXP-02_text_only,R1_5fold_CV,68.49,67.44,23.26,10.0
+EXP-02_text_only,R1_to_R2_cross_rad,33.94,26.15,24.85,10.0
