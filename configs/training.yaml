@@ -1,0 +1,33 @@
+seed: 42
+device: auto
+image_size: 224
+batch_size: 32
+num_workers: 0
+
+paths:
+  processed: data/processed
+  inpainted: data/processed/inpainted_telea
+  anomaly_csv: data/processed/anomaly_cross_rad.csv
+  patient_csv: data/processed/patient_wise_mil.csv
+  output_dir: reports/model_outputs
+
+baseline:
+  epochs: 20
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+
+mil:
+  epochs: 30
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  embedding_dim: 512
+  attention_dim: 128
+  dropout: 0.25
+  max_bag_size: 32
+  num_folds: 5
+
+augmentation:
+  speckle_std: 0.08
+  gamma_range: [0.75, 1.25]
+  rotation_degrees: 10
+  horizontal_flip_probability: 0.5
