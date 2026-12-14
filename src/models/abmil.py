@@ -1,3 +1,4 @@
+﻿
 import torch
 from torch import nn
 from torchvision import models
@@ -11,11 +12,20 @@ class GatedAttentionMIL(nn.Module):
         embedding_dim: int = 512,
         attention_dim: int = 128,
         dropout: float = 0.25,
+        pretrained: bool = True,
+        freeze_early_layers: bool = True,
     ) -> None:
         super().__init__()
-        backbone = models.resnet18(weights=None)
+        weights = models.ResNet18_Weights.DEFAULT if pretrained else None
+        backbone = models.resnet18(weights=weights)
         backbone.fc = nn.Identity()
         self.backbone = backbone
+        self.freeze_early_layers = freeze_early_layers
+
+        if self.freeze_early_layers:
+            for module in [self.backbone.conv1, self.backbone.bn1, self.backbone.layer1, self.backbone.layer2]:
+                for param in module.parameters():
+                    param.requires_grad = False
 
         self.embedding = nn.Sequential(
             nn.Linear(embedding_dim, embedding_dim),
@@ -27,6 +37,14 @@ class GatedAttentionMIL(nn.Module):
         self.attention_w = nn.Linear(attention_dim, 1)
         self.classifier = nn.Linear(embedding_dim, 1)
 
+    def train(self, mode: bool = True):
+        super().train(mode)
+        if self.freeze_early_layers:
+            self.backbone.bn1.eval()
+            self.backbone.layer1.eval()
+            self.backbone.layer2.eval()
+        return self
+
     def forward(self, bag: torch.Tensor):
         # bag shape: [instances, 3, H, W]
         h = self.embedding(self.backbone(bag))
@@ -36,3 +54,4 @@ class GatedAttentionMIL(nn.Module):
         pooled = torch.sum(attention.unsqueeze(-1) * h, dim=0)
         logit = self.classifier(pooled)
         return logit.squeeze(-1), attention
+

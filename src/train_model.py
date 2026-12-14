@@ -1,3 +1,4 @@
+
 import argparse
 import copy
 import random
@@ -72,7 +73,6 @@ def metrics(y_true, y_prob, threshold: float = 0.5):
 
 
 def train_baseline(cfg, device):
-    proc = Path(cfg["paths"]["processed"])
     image_root = Path(cfg["paths"]["inpainted"])
     output_dir = Path(cfg["paths"]["output_dir"])
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -147,8 +147,24 @@ def patient_label(df: pd.DataFrame, patient_id: int) -> int:
     return int(name in {"abnormal", "abnormal_candidate"})
 
 
+def evaluate_bag_dataset(model, dataset, criterion, device):
+    model.eval()
+    total_loss = 0.0
+    y_true, y_prob = [], []
+    with torch.no_grad():
+        for index in range(len(dataset)):
+            bag, label, _ = dataset[index]
+            bag, label = bag.to(device), label.to(device)
+            logit, _ = model(bag)
+            total_loss += criterion(logit.view(-1), label.view(-1)).item()
+            y_true.append(int(label.item()))
+            y_prob.append(torch.sigmoid(logit).item())
+    avg_loss = total_loss / len(dataset)
+    val_metrics = metrics(y_true, y_prob)
+    return avg_loss, val_metrics, y_true, y_prob
+
+
 def train_mil(cfg, device):
-    proc = Path(cfg["paths"]["processed"])
     patient_csv = Path(cfg["paths"]["patient_csv"])
     image_root = Path(cfg["paths"]["inpainted"])
     output_dir = Path(cfg["paths"]["output_dir"])
@@ -174,74 +190,124 @@ def train_mil(cfg, device):
     ])
 
     fold_rows = []
+    oof_true, oof_prob = [], []
     skf = StratifiedKFold(n_splits=cfg["mil"]["num_folds"], shuffle=True, random_state=cfg["seed"])
     best_state = None
-    best_val_loss = float("inf")
+    best_global_score = -1.0
 
     for fold, (train_idx, val_idx) in enumerate(skf.split(patient_ids, labels), start=1):
         train_ids = [patient_ids[i] for i in train_idx]
         val_ids = [patient_ids[i] for i in val_idx]
         train_dataset = PatientBagDataset(patient_csv, image_root, train_ids, train_transform, cfg["mil"]["max_bag_size"])
-        val_dataset = PatientBagDataset(patient_csv, image_root, val_ids, eval_transform, cfg["mil"]["max_bag_size"])
+        val_dataset = PatientBagDataset(patient_csv, image_root, val_ids, eval_transform, 256)
 
         train_labels = np.array([patient_label(df, pid) for pid in train_ids])
         count = np.bincount(train_labels, minlength=2)
-        positive_weight = count[0] / max(count[1], 1)
+        positive_weight = float((count[0] / max(count[1], 1)) ** 0.5)
 
-        model = GatedAttentionMIL(cfg["mil"]["embedding_dim"], cfg["mil"]["attention_dim"], cfg["mil"]["dropout"]).to(device)
-        criterion = nn.BCEWithLogitsLoss(pos_weight=torch.tensor([positive_weight], device=device))
-        optimizer = torch.optim.AdamW(model.parameters(), lr=cfg["mil"]["learning_rate"], weight_decay=cfg["mil"]["weight_decay"])
+        model = GatedAttentionMIL(
+            cfg["mil"]["embedding_dim"],
+            cfg["mil"]["attention_dim"],
+            cfg["mil"]["dropout"],
+            pretrained=True,
+            freeze_early_layers=True,
+        ).to(device)
+        criterion = nn.BCEWithLogitsLoss(pos_weight=torch.tensor([positive_weight], dtype=torch.float32, device=device))
+
+        base_lr = cfg["mil"]["learning_rate"]
+        backbone_params = [p for p in model.backbone.parameters() if p.requires_grad]
+        optimizer = torch.optim.AdamW(
+            [
+                {"params": backbone_params, "lr": base_lr * 0.25},
+                {"params": model.embedding.parameters(), "lr": base_lr},
+                {"params": model.attention_v.parameters(), "lr": base_lr},
+                {"params": model.attention_u.parameters(), "lr": base_lr},
+                {"params": model.attention_w.parameters(), "lr": base_lr},
+                {"params": model.classifier.parameters(), "lr": base_lr},
+            ],
+            weight_decay=cfg["mil"]["weight_decay"],
+        )
+        scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=cfg["mil"]["epochs"])
+
+        fold_best_state = None
+        fold_best_score = -1.0
+        fold_best_epoch = 0
+        epochs_no_improve = 0
+        min_epochs = 8
+        patience = 10
+        accum_steps = 4
 
         for epoch in range(cfg["mil"]["epochs"]):
             model.train()
-            train_loss = 0.0
             order = list(range(len(train_dataset)))
             random.shuffle(order)
-            for index in order:
+            optimizer.zero_grad(set_to_none=True)
+
+            for step, index in enumerate(order, start=1):
                 bag, label, _ = train_dataset[index]
                 bag, label = bag.to(device), label.to(device)
-                optimizer.zero_grad(set_to_none=True)
                 logit, _ = model(bag)
-                loss = criterion(logit, label)
+                loss = criterion(logit.view(-1), label.view(-1)) / accum_steps
                 loss.backward()
-                optimizer.step()
-                train_loss += loss.item()
 
-            model.eval()
-            val_loss = 0.0
-            with torch.no_grad():
-                for index in range(len(val_dataset)):
-                    bag, label, _ = val_dataset[index]
-                    bag, label = bag.to(device), label.to(device)
-                    logit, _ = model(bag)
-                    val_loss += criterion(logit, label).item()
-            val_loss /= len(val_dataset)
+                if step % accum_steps == 0 or step == len(order):
+                    torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=2.0)
+                    optimizer.step()
+                    optimizer.zero_grad(set_to_none=True)
 
-            if val_loss < best_val_loss:
-                best_val_loss = val_loss
-                best_state = copy.deepcopy(model.state_dict())
+            scheduler.step()
+
+            val_loss, val_m, _, _ = evaluate_bag_dataset(model, val_dataset, criterion, device)
+            auroc = val_m["auroc"] if not np.isnan(val_m["auroc"]) else val_m["macro_f1"]
+            val_score = 0.5 * auroc + 0.5 * val_m["macro_f1"]
+
+            if (epoch + 1) >= 4 and val_score > fold_best_score:
+                fold_best_score = val_score
+                fold_best_epoch = epoch + 1
+                fold_best_state = copy.deepcopy(model.state_dict())
+                epochs_no_improve = 0
+            elif (epoch + 1) >= 4:
+                epochs_no_improve += 1
 
             if (epoch + 1) % 5 == 0:
-                print(f"[ABMIL fold {fold}] Epoch {epoch + 1}/{cfg['mil']['epochs']} val_loss={val_loss:.4f}")
+                print(
+                    f"[ABMIL fold {fold}] Epoch {epoch + 1}/{cfg['mil']['epochs']} "
+                    f"val_loss={val_loss:.4f} acc={val_m['accuracy']:.4f} "
+                    f"f1={val_m['macro_f1']:.4f} auroc={auroc:.4f} (best_ep={fold_best_epoch})"
+                )
 
-        model.eval()
-        y_true, y_prob = [], []
-        with torch.no_grad():
-            for index in range(len(val_dataset)):
-                bag, label, _ = val_dataset[index]
-                logit, _ = model(bag)
-                y_true.append(int(label.item()))
-                y_prob.append(torch.sigmoid(logit).item())
-        fold_metrics = metrics(y_true, y_prob)
-        fold_rows.append({"fold": fold, **fold_metrics, "n_val": len(val_dataset)})
-        print(f"[ABMIL] fold {fold}: {fold_metrics}")
+            if (epoch + 1) >= min_epochs and epochs_no_improve >= patience:
+                print(f"[ABMIL fold {fold}] Early stopping at epoch {epoch + 1} (best_ep={fold_best_epoch}, best_score={fold_best_score:.4f})")
+                break
 
-    pd.DataFrame(fold_rows).to_csv(output_dir / "abmil_cross_validation_metrics.csv", index=False)
+        if fold_best_state is not None:
+            model.load_state_dict(fold_best_state)
+            if fold_best_score > best_global_score:
+                best_global_score = fold_best_score
+                best_state = copy.deepcopy(fold_best_state)
+
+        val_loss, fold_metrics, y_true, y_prob = evaluate_bag_dataset(model, val_dataset, criterion, device)
+        oof_true.extend(y_true)
+        oof_prob.extend(y_prob)
+        fold_rows.append({"fold": fold, **fold_metrics, "best_epoch": fold_best_epoch, "val_loss": val_loss, "n_val": len(val_dataset)})
+        print(f"[ABMIL] fold {fold} (ep {fold_best_epoch}): {fold_metrics}")
+
+    metrics_df = pd.DataFrame(fold_rows)
+    metrics_df.to_csv(output_dir / "abmil_cross_validation_metrics.csv", index=False)
+
+    oof_metrics = metrics(oof_true, oof_prob)
+    print(
+        f"\n[ABMIL 5-Fold Mean] accuracy={metrics_df['accuracy'].mean():.4f} +/- {metrics_df['accuracy'].std():.4f} | "
+        f"macro_f1={metrics_df['macro_f1'].mean():.4f} | auroc={metrics_df['auroc'].mean():.4f}"
+    )
+    print(f"[ABMIL Out-of-Fold] {oof_metrics}")
+
     if best_state is not None:
         torch.save({
             "model_state_dict": best_state,
             "config": cfg,
             "patient_labeling": "matched_r2_anomaly_label, fallback remark_tag",
+            "backbone_weights": "ResNet18_Weights.DEFAULT (early layers frozen)",
         }, output_dir / "ABMIL_weights.pt")
     print(f"[ABMIL] saved {output_dir / 'ABMIL_weights.pt'}")
 
