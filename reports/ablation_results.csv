@@ -1,0 +1,11 @@
+experiment_id,task,data_version,model,tta_method,protocol,accuracy_pct,macro_f1_pct,auroc,pr_auc,n_eval,status,owner,notes
+EXP-01,organ_10class,raw,Single-Image CNN (Baseline),none,R1_to_R2,,,,,990,pending_data_or_ckpt,Yigit,Pending raw images & trained checkpoint (ref target: 62.31%)
+EXP-01,organ_10class,raw,Single-Image CNN (Baseline),none,R2_to_R1,,,,,2390,pending_data_or_ckpt,Yigit + Hossein,Reverse cross-radiologist protocol (REQ-04)
+EXP-02,organ_10class,text_only_control,Frozen ResNet-18 + LogReg (Control),none,R1_5fold_CV,68.49,67.44,,,2390,completed,Ufuk + Hossein,"Shortcut proof (majority=23.26%, chance=10%)"
+EXP-02,organ_10class,text_only_control,Frozen ResNet-18 + LogReg (Control),none,R1_to_R2_cross_rad,33.94,26.15,,,990,completed,Ufuk + Hossein,"Shortcut proof (majority=24.85%, chance=10%)"
+EXP-03,organ_10class,masked_black,Single-Image CNN,none,R1_to_R2,,,,,990,pending_data_or_ckpt,Ufuk + Yigit,Pending masked_black images & checkpoint
+EXP-04,anomaly_binary,inpainted_telea,Single-Image ResNet-18 (Baseline),none,R1_to_R2,60.49,56.81,0.5994,,901,completed,Yigit,"Trained on R1 inpainted (n_train=2499), tested on R2"
+EXP-04,organ_10class,inpainted_telea,Single-Image CNN,none,R1_to_R2,,,,,990,pending_data_or_ckpt,Ufuk + Yigit,Pending organ inpainted checkpoint
+EXP-05,patient_wise_mil,inpainted_telea,Gated Attention MIL (ResNet-18 Pretrained),none,Patient_Wise_5Fold_CV,71.18,67.92,0.7012,,170,completed,Yigit,5-fold patient-disjoint CV mean +/- std acc: 71.18% +/- 5.66%
+EXP-06,anomaly_binary,inpainted_telea,Single-Image CNN + TTA (AdaBN/TENT/TTAug),tent_ttaug,R1_to_R2,,,,,901,pending_data_or_ckpt,Hossein,Ready to run once baseline_resnet18.pt & images are available
+EXP-06,patient_wise_mil,inpainted_telea,ABMIL + TTA (AdaBN/TENT/TTAug),tent_ttaug,Patient_Wise_R2,,,,,170,pending_data_or_ckpt,Hossein,Ready to run once ABMIL_weights.pt & images are available
