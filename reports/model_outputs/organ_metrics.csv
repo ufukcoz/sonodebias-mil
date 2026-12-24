@@ -1,0 +1,4 @@
+experiment_id,version,protocol,n_train,n_test,accuracy_pct,macro_f1_pct,checkpoint
+EXP-01,raw,R1_to_R2,2390,990,68.08,55.39,reports\model_outputs\organ_raw_resnet18.pt
+EXP-03,masked_black,R1_to_R2,2390,990,64.65,48.87,reports\model_outputs\organ_masked_black_resnet18.pt
+EXP-04,inpainted_telea,R1_to_R2,2390,990,65.76,50.82,reports\model_outputs\organ_inpainted_resnet18.pt
