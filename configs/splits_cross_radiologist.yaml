@@ -1,0 +1,91 @@
+# SonoDebias-MIL: Cross-Radiologist & Patient-Wise Split Configuration
+# Enforces REQ-01 (0% MD5/patient leakage) and REQ-05 (reproducibility, seed=42).
+
+seed: 42
+
+dataset:
+  name: "Scholars Junction Abdominal Ultrasound (DOI: 10.54718/LZXF6315)"
+  radiologists:
+    source_primary: "R1"
+    target_primary: "R2"
+  protocols:
+    R1_to_R2:
+      train_radiologist: "R1"
+      test_radiologist: "R2"
+      description: "Primary cross-radiologist benchmark (reference baseline: 62.31%)"
+    R2_to_R1:
+      train_radiologist: "R2"
+      test_radiologist: "R1"
+      description: "Reverse cross-radiologist generalization check"
+
+paths:
+  raw_root: "data/raw/dataset publish"
+  processed_root: "data/processed"
+  metadata_master: "data/processed/metadata_master.csv"
+  craft_by_md5: "data/processed/craft_by_md5.json"
+  image_versions:
+    raw: "data/raw/dataset publish"
+    text_only_control: "data/processed/text_only_control"
+    masked_black: "data/processed/masked_black"
+    inpainted_telea: "data/processed/inpainted_telea"
+
+tasks:
+  organ_10class:
+    split_csv: "data/processed/organ_cross_rad.csv"
+    radiologist_col: "radiologist"
+    path_col: "rel_path"
+    label_col: "class_id"
+    label_name_col: "class_name"
+    hash_col: "md5"
+    num_classes: 10
+    expected_counts:
+      R1: 2390
+      R2: 990
+      total: 3380
+    class_names:
+      0: "AA"
+      1: "GB"
+      2: "Hepatic"
+      3: "Kidney"
+      4: "Liver"
+      5: "Ovaries"
+      6: "Pancreas"
+      7: "Portal"
+      8: "Spleen"
+      9: "UB+prostrate+uterous+cervix"
+
+  anomaly_binary:
+    split_csv: "data/processed/anomaly_cross_rad.csv"
+    radiologist_col: "radiologist"
+    path_col: "rel_path"
+    label_col: "label"
+    label_name_col: "label_name"
+    hash_col: "md5"
+    num_classes: 2
+    expected_counts:
+      R1: 2499
+      R2: 901
+      total: 3400
+    class_names:
+      0: "normal"
+      1: "abnormal"
+
+  patient_wise_mil:
+    split_csv: "data/processed/patient_wise_mil.csv"
+    patient_col: "patient_id"
+    fold_col: "fold"
+    path_col: "rel_path"
+    hash_col: "md5"
+    num_folds: 5
+    expected_patients: 170
+    expected_frames: 2326
+    label_priority:
+      - "matched_r2_anomaly_label"
+      - "remark_tag"
+    positive_tags:
+      - "abnormal"
+      - "abnormal_candidate"
+
+leakage_checks:
+  enforce_zero_md5_overlap: true
+  enforce_zero_patient_overlap: true

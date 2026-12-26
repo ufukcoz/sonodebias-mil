@@ -1,0 +1,270 @@
+{
+  "experiment_id": "EXP-01",
+  "task": "organ_10class",
+  "data_version": "raw",
+  "protocol": "R1_to_R2",
+  "tta_method": "none",
+  "metrics": {
+    "accuracy": 0.6808080808080809,
+    "accuracy_pct": 68.08,
+    "macro_f1": 0.553895243977921,
+    "macro_f1_pct": 55.39,
+    "auroc": 0.9461,
+    "pr_auc": 0.6483,
+    "n_eval": 990,
+    "per_class": [
+      {
+        "class_id": 0,
+        "support": 4,
+        "precision": 0.1667,
+        "recall": 1.0,
+        "f1": 0.2857
+      },
+      {
+        "class_id": 1,
+        "support": 109,
+        "precision": 0.6947,
+        "recall": 0.6055,
+        "f1": 0.6471
+      },
+      {
+        "class_id": 2,
+        "support": 2,
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5
+      },
+      {
+        "class_id": 3,
+        "support": 246,
+        "precision": 0.8971,
+        "recall": 0.7439,
+        "f1": 0.8133
+      },
+      {
+        "class_id": 4,
+        "support": 108,
+        "precision": 0.7,
+        "recall": 0.7778,
+        "f1": 0.7368
+      },
+      {
+        "class_id": 5,
+        "support": 141,
+        "precision": 0.5722,
+        "recall": 0.7305,
+        "f1": 0.6417
+      },
+      {
+        "class_id": 6,
+        "support": 91,
+        "precision": 0.8837,
+        "recall": 0.4176,
+        "f1": 0.5672
+      },
+      {
+        "class_id": 7,
+        "support": 7,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      {
+        "class_id": 8,
+        "support": 84,
+        "precision": 0.7941,
+        "recall": 0.6429,
+        "f1": 0.7105
+      },
+      {
+        "class_id": 9,
+        "support": 198,
+        "precision": 0.5755,
+        "recall": 0.7121,
+        "f1": 0.6366
+      }
+    ]
+  },
+  "confusion_matrix": [
+    [
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      66,
+      0,
+      1,
+      10,
+      6,
+      1,
+      2,
+      2,
+      20
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      3,
+      9,
+      0,
+      183,
+      11,
+      10,
+      4,
+      3,
+      3,
+      20
+    ],
+    [
+      1,
+      6,
+      0,
+      1,
+      84,
+      2,
+      0,
+      2,
+      8,
+      4
+    ],
+    [
+      0,
+      1,
+      0,
+      1,
+      0,
+      103,
+      0,
+      0,
+      0,
+      36
+    ],
+    [
+      14,
+      7,
+      0,
+      4,
+      7,
+      5,
+      38,
+      2,
+      1,
+      13
+    ],
+    [
+      0,
+      2,
+      1,
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      0,
+      14,
+      2,
+      2,
+      0,
+      0,
+      54,
+      10
+    ],
+    [
+      0,
+      3,
+      0,
+      0,
+      3,
+      51,
+      0,
+      0,
+      0,
+      141
+    ]
+  ],
+  "top_confused_pairs": [
+    {
+      "true_class": "UB+prostrate+uterous+cervix",
+      "predicted_class": "Ovaries",
+      "count": 51,
+      "error_rate_pct": 25.76
+    },
+    {
+      "true_class": "Ovaries",
+      "predicted_class": "UB+prostrate+uterous+cervix",
+      "count": 36,
+      "error_rate_pct": 25.53
+    },
+    {
+      "true_class": "GB",
+      "predicted_class": "UB+prostrate+uterous+cervix",
+      "count": 20,
+      "error_rate_pct": 18.35
+    },
+    {
+      "true_class": "Kidney",
+      "predicted_class": "UB+prostrate+uterous+cervix",
+      "count": 20,
+      "error_rate_pct": 8.13
+    },
+    {
+      "true_class": "Spleen",
+      "predicted_class": "Kidney",
+      "count": 14,
+      "error_rate_pct": 16.67
+    },
+    {
+      "true_class": "Pancreas",
+      "predicted_class": "AA",
+      "count": 14,
+      "error_rate_pct": 15.38
+    },
+    {
+      "true_class": "Pancreas",
+      "predicted_class": "UB+prostrate+uterous+cervix",
+      "count": 13,
+      "error_rate_pct": 14.29
+    },
+    {
+      "true_class": "Kidney",
+      "predicted_class": "Liver",
+      "count": 11,
+      "error_rate_pct": 4.47
+    }
+  ],
+  "tta_stats": {
+    "method": "none",
+    "batches_seen": 31,
+    "tent_updates": 0,
+    "rollbacks": 0,
+    "skipped_small_batches": 0,
+    "avg_entropy": 0.6466706895059154,
+    "min_entropy": 0.4174288809299469,
+    "avg_confidence": 0.7636442203675547
+  }
+}

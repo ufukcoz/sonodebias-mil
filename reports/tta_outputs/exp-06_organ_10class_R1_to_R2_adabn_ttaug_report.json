@@ -1,0 +1,270 @@
+{
+  "experiment_id": "EXP-06",
+  "task": "organ_10class",
+  "data_version": "inpainted_telea",
+  "protocol": "R1_to_R2",
+  "tta_method": "adabn_ttaug",
+  "metrics": {
+    "accuracy": 0.6828282828282828,
+    "accuracy_pct": 68.28,
+    "macro_f1": 0.5207914049272433,
+    "macro_f1_pct": 52.08,
+    "auroc": 0.9068,
+    "pr_auc": 0.6118,
+    "n_eval": 990,
+    "per_class": [
+      {
+        "class_id": 0,
+        "support": 4,
+        "precision": 0.1739,
+        "recall": 1.0,
+        "f1": 0.2963
+      },
+      {
+        "class_id": 1,
+        "support": 109,
+        "precision": 0.825,
+        "recall": 0.6055,
+        "f1": 0.6984
+      },
+      {
+        "class_id": 2,
+        "support": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      {
+        "class_id": 3,
+        "support": 246,
+        "precision": 0.8673,
+        "recall": 0.7967,
+        "f1": 0.8305
+      },
+      {
+        "class_id": 4,
+        "support": 108,
+        "precision": 0.6778,
+        "recall": 0.5648,
+        "f1": 0.6162
+      },
+      {
+        "class_id": 5,
+        "support": 141,
+        "precision": 0.5625,
+        "recall": 0.7021,
+        "f1": 0.6246
+      },
+      {
+        "class_id": 6,
+        "support": 91,
+        "precision": 0.7468,
+        "recall": 0.6484,
+        "f1": 0.6941
+      },
+      {
+        "class_id": 7,
+        "support": 7,
+        "precision": 0.0526,
+        "recall": 0.1429,
+        "f1": 0.0769
+      },
+      {
+        "class_id": 8,
+        "support": 84,
+        "precision": 0.6905,
+        "recall": 0.6905,
+        "f1": 0.6905
+      },
+      {
+        "class_id": 9,
+        "support": 198,
+        "precision": 0.6947,
+        "recall": 0.6667,
+        "f1": 0.6804
+      }
+    ]
+  },
+  "confusion_matrix": [
+    [
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      66,
+      2,
+      5,
+      7,
+      7,
+      9,
+      5,
+      1,
+      7
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      4,
+      5,
+      5,
+      196,
+      9,
+      9,
+      6,
+      1,
+      10,
+      1
+    ],
+    [
+      1,
+      1,
+      15,
+      0,
+      61,
+      1,
+      3,
+      10,
+      12,
+      4
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      99,
+      0,
+      0,
+      0,
+      42
+    ],
+    [
+      14,
+      3,
+      0,
+      4,
+      2,
+      1,
+      59,
+      2,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      1,
+      3,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      20,
+      3,
+      1,
+      0,
+      0,
+      58,
+      1
+    ],
+    [
+      0,
+      4,
+      0,
+      1,
+      6,
+      54,
+      1,
+      0,
+      0,
+      132
+    ]
+  ],
+  "top_confused_pairs": [
+    {
+      "true_class": "UB+prostrate+uterous+cervix",
+      "predicted_class": "Ovaries",
+      "count": 54,
+      "error_rate_pct": 27.27
+    },
+    {
+      "true_class": "Ovaries",
+      "predicted_class": "UB+prostrate+uterous+cervix",
+      "count": 42,
+      "error_rate_pct": 29.79
+    },
+    {
+      "true_class": "Spleen",
+      "predicted_class": "Kidney",
+      "count": 20,
+      "error_rate_pct": 23.81
+    },
+    {
+      "true_class": "Liver",
+      "predicted_class": "Hepatic",
+      "count": 15,
+      "error_rate_pct": 13.89
+    },
+    {
+      "true_class": "Pancreas",
+      "predicted_class": "AA",
+      "count": 14,
+      "error_rate_pct": 15.38
+    },
+    {
+      "true_class": "Liver",
+      "predicted_class": "Spleen",
+      "count": 12,
+      "error_rate_pct": 11.11
+    },
+    {
+      "true_class": "Liver",
+      "predicted_class": "Portal",
+      "count": 10,
+      "error_rate_pct": 9.26
+    },
+    {
+      "true_class": "Kidney",
+      "predicted_class": "Spleen",
+      "count": 10,
+      "error_rate_pct": 4.07
+    }
+  ],
+  "tta_stats": {
+    "method": "adabn_ttaug",
+    "batches_seen": 31,
+    "tent_updates": 0,
+    "rollbacks": 0,
+    "skipped_small_batches": 0,
+    "avg_entropy": 0.5809405729655298,
+    "min_entropy": 0.35939642786979675,
+    "avg_confidence": 0.7884960363629044
+  }
+}

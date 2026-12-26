@@ -1,0 +1,66 @@
+{
+  "experiment_id": "EXP-06",
+  "task": "anomaly_binary",
+  "data_version": "inpainted_telea",
+  "protocol": "R1_to_R2",
+  "tta_method": "tent",
+  "metrics": {
+    "accuracy": 0.5804661487236404,
+    "accuracy_pct": 58.05,
+    "macro_f1": 0.5475561672370183,
+    "macro_f1_pct": 54.76,
+    "auroc": 0.5614,
+    "pr_auc": 0.3241,
+    "n_eval": 901,
+    "per_class": [
+      {
+        "class_id": 0,
+        "support": 635,
+        "precision": 0.7525,
+        "recall": 0.6031,
+        "f1": 0.6696
+      },
+      {
+        "class_id": 1,
+        "support": 266,
+        "precision": 0.3571,
+        "recall": 0.5263,
+        "f1": 0.4255
+      }
+    ]
+  },
+  "confusion_matrix": [
+    [
+      383,
+      252
+    ],
+    [
+      126,
+      140
+    ]
+  ],
+  "top_confused_pairs": [
+    {
+      "true_class": "normal",
+      "predicted_class": "abnormal",
+      "count": 252,
+      "error_rate_pct": 39.69
+    },
+    {
+      "true_class": "abnormal",
+      "predicted_class": "normal",
+      "count": 126,
+      "error_rate_pct": 47.37
+    }
+  ],
+  "tta_stats": {
+    "method": "tent",
+    "batches_seen": 29,
+    "tent_updates": 29,
+    "rollbacks": 0,
+    "skipped_small_batches": 0,
+    "avg_entropy": 0.48193937128987807,
+    "min_entropy": 0.3996015191078186,
+    "avg_confidence": 0.7646712537469535
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "experiment_id": "EXP-06",
+  "task": "patient_wise_mil",
+  "data_version": "inpainted_telea",
+  "protocol": "Patient_Wise_R2",
+  "tta_method": "none",
+  "metrics": {
+    "accuracy": 0.7764705882352941,
+    "accuracy_pct": 77.65,
+    "macro_f1": 0.7470238095238095,
+    "macro_f1_pct": 74.7,
+    "auroc": 0.7653,
+    "pr_auc": 0.8089,
+    "n_eval": 170,
+    "per_class": [
+      {
+        "class_id": 0,
+        "support": 60,
+        "precision": 0.7115,
+        "recall": 0.6167,
+        "f1": 0.6607
+      },
+      {
+        "class_id": 1,
+        "support": 110,
+        "precision": 0.8051,
+        "recall": 0.8636,
+        "f1": 0.8333
+      }
+    ]
+  },
+  "confusion_matrix": [
+    [
+      37,
+      23
+    ],
+    [
+      15,
+      95
+    ]
+  ],
+  "top_confused_pairs": [
+    {
+      "true_class": "normal",
+      "predicted_class": "abnormal",
+      "count": 23,
+      "error_rate_pct": 38.33
+    },
+    {
+      "true_class": "abnormal",
+      "predicted_class": "normal",
+      "count": 15,
+      "error_rate_pct": 13.64
+    }
+  ],
+  "tta_stats": {
+    "method": "none",
+    "batches_seen": 170,
+    "tent_updates": 0,
+    "rollbacks": 0,
+    "skipped_small_batches": 0,
+    "avg_entropy": 0.5328468184260761,
+    "min_entropy": 0.050647929310798645,
+    "avg_confidence": 0.7370788405923282
+  }
+}

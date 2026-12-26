@@ -1,0 +1,270 @@
+{
+  "experiment_id": "EXP-06",
+  "task": "organ_10class",
+  "data_version": "inpainted_telea",
+  "protocol": "R1_to_R2",
+  "tta_method": "adabn",
+  "metrics": {
+    "accuracy": 0.6767676767676768,
+    "accuracy_pct": 67.68,
+    "macro_f1": 0.5190742873016629,
+    "macro_f1_pct": 51.91,
+    "auroc": 0.9016,
+    "pr_auc": 0.6103,
+    "n_eval": 990,
+    "per_class": [
+      {
+        "class_id": 0,
+        "support": 4,
+        "precision": 0.1905,
+        "recall": 1.0,
+        "f1": 0.32
+      },
+      {
+        "class_id": 1,
+        "support": 109,
+        "precision": 0.8228,
+        "recall": 0.5963,
+        "f1": 0.6915
+      },
+      {
+        "class_id": 2,
+        "support": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      {
+        "class_id": 3,
+        "support": 246,
+        "precision": 0.8603,
+        "recall": 0.8008,
+        "f1": 0.8295
+      },
+      {
+        "class_id": 4,
+        "support": 108,
+        "precision": 0.7176,
+        "recall": 0.5648,
+        "f1": 0.6321
+      },
+      {
+        "class_id": 5,
+        "support": 141,
+        "precision": 0.5372,
+        "recall": 0.7163,
+        "f1": 0.614
+      },
+      {
+        "class_id": 6,
+        "support": 91,
+        "precision": 0.7763,
+        "recall": 0.6484,
+        "f1": 0.7066
+      },
+      {
+        "class_id": 7,
+        "support": 7,
+        "precision": 0.04,
+        "recall": 0.1429,
+        "f1": 0.0625
+      },
+      {
+        "class_id": 8,
+        "support": 84,
+        "precision": 0.6962,
+        "recall": 0.6548,
+        "f1": 0.6748
+      },
+      {
+        "class_id": 9,
+        "support": 198,
+        "precision": 0.6791,
+        "recall": 0.6414,
+        "f1": 0.6597
+      }
+    ]
+  },
+  "confusion_matrix": [
+    [
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      65,
+      1,
+      5,
+      5,
+      8,
+      7,
+      8,
+      1,
+      9
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      5,
+      5,
+      4,
+      197,
+      6,
+      9,
+      5,
+      4,
+      9,
+      2
+    ],
+    [
+      1,
+      1,
+      15,
+      0,
+      61,
+      2,
+      3,
+      10,
+      11,
+      4
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      101,
+      0,
+      0,
+      0,
+      40
+    ],
+    [
+      11,
+      3,
+      0,
+      5,
+      3,
+      1,
+      59,
+      2,
+      3,
+      4
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      1,
+      3,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      2,
+      0,
+      21,
+      3,
+      1,
+      1,
+      0,
+      55,
+      1
+    ],
+    [
+      0,
+      3,
+      0,
+      1,
+      5,
+      62,
+      0,
+      0,
+      0,
+      127
+    ]
+  ],
+  "top_confused_pairs": [
+    {
+      "true_class": "UB+prostrate+uterous+cervix",
+      "predicted_class": "Ovaries",
+      "count": 62,
+      "error_rate_pct": 31.31
+    },
+    {
+      "true_class": "Ovaries",
+      "predicted_class": "UB+prostrate+uterous+cervix",
+      "count": 40,
+      "error_rate_pct": 28.37
+    },
+    {
+      "true_class": "Spleen",
+      "predicted_class": "Kidney",
+      "count": 21,
+      "error_rate_pct": 25.0
+    },
+    {
+      "true_class": "Liver",
+      "predicted_class": "Hepatic",
+      "count": 15,
+      "error_rate_pct": 13.89
+    },
+    {
+      "true_class": "Pancreas",
+      "predicted_class": "AA",
+      "count": 11,
+      "error_rate_pct": 12.09
+    },
+    {
+      "true_class": "Liver",
+      "predicted_class": "Spleen",
+      "count": 11,
+      "error_rate_pct": 10.19
+    },
+    {
+      "true_class": "Liver",
+      "predicted_class": "Portal",
+      "count": 10,
+      "error_rate_pct": 9.26
+    },
+    {
+      "true_class": "GB",
+      "predicted_class": "UB+prostrate+uterous+cervix",
+      "count": 9,
+      "error_rate_pct": 8.26
+    }
+  ],
+  "tta_stats": {
+    "method": "adabn",
+    "batches_seen": 31,
+    "tent_updates": 0,
+    "rollbacks": 0,
+    "skipped_small_batches": 0,
+    "avg_entropy": 0.5687090398803833,
+    "min_entropy": 0.36181551218032837,
+    "avg_confidence": 0.7933800085898368
+  }
+}
