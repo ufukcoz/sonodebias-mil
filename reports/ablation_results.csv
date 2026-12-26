@@ -1,6 +1,5 @@
 experiment_id,task,data_version,model,tta_method,protocol,accuracy_pct,macro_f1_pct,auroc,pr_auc,n_eval,status,owner,notes
 EXP-01,organ_10class,raw,Single-Image CNN (Baseline),none,R1_to_R2,68.08,55.39,0.9461,0.6483,990,completed,Hossein,"rollbacks=0, avg_ent=0.647"
-EXP-01,organ_10class,raw,Single-Image CNN (Baseline),none,R2_to_R1,,,,,2390,pending_data_or_ckpt,Yigit + Hossein,Reverse cross-radiologist protocol (REQ-04)
 EXP-02,organ_10class,text_only_control,Frozen ResNet-18 + LogReg (Control),none,R1_5fold_CV,68.49,67.44,,,2390,completed,Ufuk + Hossein,"Shortcut proof (majority=23.26%, chance=10%)"
 EXP-02,organ_10class,text_only_control,Frozen ResNet-18 + LogReg (Control),none,R1_to_R2_cross_rad,33.94,26.15,,,990,completed,Ufuk + Hossein,"Shortcut proof (majority=24.85%, chance=10%)"
 EXP-03,organ_10class,masked_black,Single-Image CNN,none,R1_to_R2,64.65,48.87,0.9287,0.6151,990,completed,Hossein,"rollbacks=0, avg_ent=0.639"
